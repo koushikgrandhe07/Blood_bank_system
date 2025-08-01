@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Dashboard - Blood Bank</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background: linear-gradient(135deg, #f8f9fa, #e3f2fd);
+        min-height: 100vh;
+      }
+      .card {
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      }
+      .section-header {
+        font-weight: 600;
+        font-size: 1.3rem;
+        padding: 1rem;
+      }
+      .table th {
+        background-color: #f1f1f1;
+      }
+      .card-header {
+        font-size: 1.1rem;
+        font-weight: 500;
+      }
+      .navbar {
+        background-color: #c62828;
+      }
+      .navbar-brand {
+        font-weight: bold;
+        font-size: 1.4rem;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg shadow-sm">
+      <div class="container-fluid px-4">
+        <a class="navbar-brand" href="#">🩸 Admin Dashboard</a>
+        <button class="btn btn-outline-light btn-sm ms-auto" onclick="logout()">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </button>
+      </div>
+    </nav>
+
+    <div class="container py-4">
+      <!-- Pending Requests -->
+      <div class="card mb-4">
+        <div class="card-header bg-danger text-white">
+          <i class="bi bi-exclamation-circle"></i> Pending Blood Requests
+        </div>
+        <div class="card-body table-responsive">
+          <table class="table table-hover align-middle" id="requestsTable">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>User</th>
+                <th>Blood Type</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Registered Users -->
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <i class="bi bi-people-fill"></i> Registered Users
+        </div>
+        <div class="card-body table-responsive">
+          <table class="table table-striped align-middle" id="usersTable">
+            <thead class="table-light">
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Inventory Management -->
+      <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+          <i class="bi bi-droplet-half"></i> Blood Inventory
+        </div>
+        <div class="card-body">
+          <form id="addInventoryForm" class="row g-3 mb-3">
+            <div class="col-md-6">
+              <input
+                type="text"
+                name="bloodType"
+                class="form-control"
+                placeholder="Blood Type (e.g., O+)"
+                required
+              />
+            </div>
+            <div class="col-md-4">
+              <input
+                type="number"
+                name="units"
+                class="form-control"
+                placeholder="Units"
+                required
+              />
+            </div>
+            <div class="col-md-2 d-grid">
+              <button type="submit" class="btn btn-success">
+                <i class="bi bi-plus-circle-fill"></i> Add
+              </button>
+            </div>
+          </form>
+
+          <div class="table-responsive">
+            <table
+              class="table table-bordered align-middle"
+              id="inventoryTable"
+            >
+              <thead class="table-success">
+                <tr>
+                  <th>Blood Type</th>
+                  <th>Units</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JS -->
+    <script src="admin.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Replace your <script src="admin.js"></script> with the code below OR place this inside a separate JS file if preferred -->
+    <script>
+      function logout() {
+        localStorage.clear();
+        window.location.href = "index.html";
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const token = localStorage.getItem("token");
+        const role = localStorage.getItem("role");
+
+        if (!token || role !== "admin") {
+          window.location.href = "index.html";
+        } else {
+          loadRequests();
+        }
+      });
+
+      function loadRequests() {
+        fetch("https://your-backend-api.com/api/requests", {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            const tbody = document.querySelector("#requestsTable tbody");
+            tbody.innerHTML = "";
+
+            data.forEach((request, index) => {
+              if (request.status === "pending") {
+                const row = document.createElement("tr");
+
+                row.innerHTML = `
+              <td>${index + 1}</td>
+              <td>${request.user?.name || "N/A"}</td>
+              <td>${request.bloodType}</td>
+              <td>${request.location}</td>
+              <td><span class="badge bg-warning text-dark">${
+                request.status
+              }</span></td>
+              <td>
+                <button class="btn btn-success btn-sm me-1" onclick="updateStatus('${
+                  request._id
+                }', 'accepted')">
+                  Accept
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="updateStatus('${
+                  request._id
+                }', 'rejected')">
+                  Reject
+                </button>
+              </td>
+            `;
+
+                tbody.appendChild(row);
+              }
+            });
+          })
+          .catch((error) => {
+            console.error("Error fetching requests:", error);
+          });
+      }
+
+      function updateStatus(id, newStatus) {
+        fetch(`https://your-backend-api.com/api/requests/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({ status: newStatus }),
+        })
+          .then((res) => {
+            if (!res.ok) throw new Error("Update failed");
+            return res.json();
+          })
+          .then(() => {
+            loadRequests(); // Refresh the list
+          })
+          .catch((err) => console.error("Failed to update:", err));
+      }
+    </script>
+  </body>
+</html>

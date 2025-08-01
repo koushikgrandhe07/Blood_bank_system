@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Login | Blood Bank System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Bootstrap & Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background: linear-gradient(to right, #c31432, #240b36);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      .login-card {
+        background: #fff;
+        color: #333;
+        padding: 2rem;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .login-card h3 {
+        margin-bottom: 1.5rem;
+        font-weight: bold;
+        color: #c31432;
+      }
+
+      .btn-login {
+        background-color: #c31432;
+        border: none;
+      }
+
+      .btn-login:hover {
+        background-color: #a20f28;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="login-card">
+      <h3 class="text-center">🛡️ Admin Login</h3>
+
+      <form id="adminLoginForm">
+        <div class="mb-3">
+          <label for="email" class="form-label">Email address</label>
+          <input
+            type="email"
+            class="form-control"
+            id="email"
+            name="email"
+            required
+            placeholder="admin@example.com"
+          />
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            name="password"
+            required
+            placeholder="Enter password"
+          />
+        </div>
+        <button type="submit" class="btn btn-login w-100 text-white">
+          <i class="bi bi-box-arrow-in-right"></i> Login
+        </button>
+      </form>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+      document
+        .getElementById("adminLoginForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const formData = new FormData(e.target);
+          const body = Object.fromEntries(formData.entries());
+
+          try {
+            const res = await fetch("http://localhost:5000/api/auth/login", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(body),
+            });
+
+            const data = await res.json();
+
+            if (res.ok && data.token && data.role === "admin") {
+              localStorage.setItem("token", data.token);
+              localStorage.setItem("role", data.role);
+              // ✅ Redirect to admin dashboard
+              window.location.href = "dashboard.html";
+            } else {
+              alert(data.message || "Unauthorized or not an admin.");
+            }
+          } catch (err) {
+            console.error("Login error:", err);
+            alert("Something went wrong. Please try again.");
+          }
+        });
+    </script>
+  </body>
+</html>
